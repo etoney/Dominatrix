@@ -821,6 +821,8 @@ DominatrixEditor::DominatrixEditor (DominatrixProcessor& p)
 
     refreshPresetBox();
     addAndMakeVisible (rebel);
+    addChildComponent (updateBadge);
+    updateBadge.setFont (tex::stencil (13.0f));
     setSize (1060, 620);
     startTimerHz (30);
 }
@@ -866,6 +868,7 @@ void DominatrixEditor::resized()
     logoArea  = { 112, 8, 360, 70 };
     badgeArea = { 548, 14, 260, 86 };
     crestArea = { 556, 19, 76, 76 };
+    updateBadge.setBounds (crestArea.getRight() + 6, badgeArea.getY() + 57, badgeArea.getRight() - crestArea.getRight() - 14, 18);   // over "WE MAKE MUSIC"
     presetArea = { 842, 14, 200, 86 };
     presetBox.setBounds (842, 36, 200, 26);
     prevButton.setBounds (842, 70, 28, 24);
