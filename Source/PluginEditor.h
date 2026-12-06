@@ -2,6 +2,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "PluginProcessor.h"
+#include "CDUpdate.h"
 #include "Rebel.h"
 
 class DomLookAndFeel : public juce::LookAndFeel_V4
@@ -173,6 +174,8 @@ private:
 
     std::vector<Plate> plates;
     juce::Rectangle<int> logoArea, badgeArea, crestArea, presetArea, stripeArea, meterArea, linkArea;
+    // "UPDATE" lamp on the Castle Danger plate, shown when the site lists a newer version
+    cdupdate::Badge updateBadge { "dominatrix", JucePlugin_VersionString, "https://castledangermusic.com/project/dominatrix/#download" };
     int linkTick = 0;
     juce::Image backdrop, logoImage;
     float phaseSmooth = 1.0f, inMeter = 0, outMeter = 0, clipMeter = 0, clipHold = 0, grSmooth = 0, flicker = 0;
