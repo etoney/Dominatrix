@@ -5,6 +5,7 @@
 #include "CDLink.h"
 
 class DominatrixProcessor : public juce::AudioProcessor
+                         , private juce::AsyncUpdater   // tells the host the current preset (see setCurrentProgram)
 {
 public:
     DominatrixProcessor();
@@ -26,7 +27,8 @@ public:
 
     int getNumPrograms() override;
     int getCurrentProgram() override { return currentProgram; }
-    void setCurrentProgram (int index) override;
+    void setCurrentProgram (int index) override;   // the HOST's program change (guarded, see .cpp)
+    void loadProgram (int index);                   // our own preset menu: always loads the preset
     const juce::String getProgramName (int index) override;
     void changeProgramName (int, const juce::String&) override {}
 
@@ -62,6 +64,8 @@ private:
     std::unique_ptr<Link> link;
     dom::Engine engine;
     int currentProgram = 0, reportedLatency = -1;
+    juce::uint32 stateRestoredAtMs = 0;         // when the host last restored a saved session (0 = never)
+    void handleAsyncUpdate() override;          // tells the host which preset is current
     juce::String currentPresetName { "Init" };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DominatrixProcessor)

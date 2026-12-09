@@ -30,7 +30,7 @@ static int prog (DominatrixProcessor& p, const juce::String& name)
 
 static void allOff (DominatrixProcessor& p)
 {
-    p.setCurrentProgram (0);
+    p.loadProgram (0);
     setP (p, "discipline", 0); setP (p, "saturation", 0); setP (p, "analog", 0);
     setP (p, "mix", 100); setP (p, "outputDb", 0); setP (p, "ceiling", 2); setP (p, "match", 0);
 }
@@ -145,7 +145,7 @@ int main (int argc, char** argv)
         for (float o : { 0.0f, 3.0f, 6.0f, 9.0f, 12.0f })
             for (int pre : { 0, 4 })
             {
-                p.setCurrentProgram (pre);
+                p.loadProgram (pre);
                 setP (p, "outputDb", o);
                 const auto y = render (p, drumMix (0.9f), 4.0, 1.0);
                 std::printf ("preset %d out %+4.0f: peak %.2f  TP %.2f dBTP  clip %.2f\n", pre, o, juce::Decibels::gainToDecibels (peak (y.l)),
@@ -163,14 +163,14 @@ int main (int argc, char** argv)
                 for (float o : { 6.0f, 12.0f })
                     for (int q : { 0, 1, 2 })
                     {
-                        p.setCurrentProgram (0); setP (p, "width", wd); setP (p, "outputDb", o); setP (p, "quality", (float) q);
+                        p.loadProgram (0); setP (p, "width", wd); setP (p, "outputDb", o); setP (p, "quality", (float) q);
                         const auto y = render (p, st, 2.0, 1.0);
                         std::printf ("sines width %.0f out %+.0f q%d: TP L %.2f R %.2f\n", wd, o, q, juce::Decibels::gainToDecibels (truePeak (y.l)), juce::Decibels::gainToDecibels (truePeak (y.r)));
                     }
         }
         for (int qq = 0; qq < 3; ++qq)
         {
-            p.setCurrentProgram (prog (p, "Total Control")); setP (p, "quality", (float) qq);
+            p.loadProgram (prog (p, "Total Control")); setP (p, "quality", (float) qq);
             const auto t0 = juce::Time::getMillisecondCounterHiRes();
             render (p, drumMix (0.9f), 20.0, 30.0);
             const auto ms = juce::Time::getMillisecondCounterHiRes() - t0;
@@ -191,7 +191,7 @@ int main (int argc, char** argv)
         for (int type = 0; type < 5; ++type)
             for (int q : { 0, 1, 2 })
             {
-                p.setCurrentProgram (0);
+                p.loadProgram (0);
                 setP (p, "ceiling", (float) ceil); setP (p, "satType", (float) type); setP (p, "quality", (float) q);
                 setP (p, "discipline", 100); setP (p, "saturation", 100); setP (p, "analog", 100); setP (p, "outputDb", 12);
                 const auto y = render (p, drumMix (1.0f), 3.0, 1.0);
@@ -445,7 +445,7 @@ int main (int argc, char** argv)
 
         for (int ceil : { 0, 1 })
         {
-            p.setCurrentProgram (0); setP (p, "ceiling", (float) ceil); setP (p, "width", 200); setP (p, "outputDb", 12);
+            p.loadProgram (0); setP (p, "ceiling", (float) ceil); setP (p, "width", 200); setP (p, "outputDb", 12);
             const auto y = render (p, st, 2.0, 1.0);
             const float lim = juce::Decibels::decibelsToGain (ceil == 0 ? -1.0f : -6.0f);
             const float tp = std::max (truePeak (y.l), truePeak (y.r));
@@ -463,7 +463,7 @@ int main (int argc, char** argv)
     // ---------------- presets
     for (int i = 0; i < p.getNumPrograms(); ++i)
     {
-        p.setCurrentProgram (i);
+        p.loadProgram (i);
         const int ceil = (int) p.apvts.getRawParameterValue ("ceiling")->load();
         const auto y = render (p, drumMix (1.0f), 2.0, 0.5);
         const float pk = std::max (peak (y.l), peak (y.r));
@@ -472,12 +472,12 @@ int main (int argc, char** argv)
         else check (std::isfinite (pk) && pk > 0.0f, "preset '" + p.getProgramName (i) + "' renders");
     }
     {
-        p.setCurrentProgram (0);
+        p.loadProgram (0);
         setP (p, "satType", 2); setP (p, "discipline", 67.5f);
         check (p.saveUserPreset ("__test dom"), "save user preset");
         const auto f = DominatrixProcessor::fileForPresetName ("__test dom");
         check (f.existsAsFile() && f.getFullPathName().contains ("Castle Danger"), "preset file in the Castle Danger folder: " + f.getFullPathName());
-        p.setCurrentProgram (0);
+        p.loadProgram (0);
         check (p.loadUserPreset (f) && p.apvts.getRawParameterValue ("satType")->load() == 2.0f
                && std::abs (p.apvts.getRawParameterValue ("discipline")->load() - 67.5f) < 0.01f, "load user preset");
         f.deleteFile();
@@ -516,7 +516,7 @@ int main (int argc, char** argv)
     {
         DominatrixProcessor q;
         q.setPlayConfigDetails (2, 2, 48000.0, 512);
-        q.setCurrentProgram (4); // Loud & Proud
+        q.loadProgram (4); // Loud & Proud
         render (q, drumMix (0.9f), 4.0, 4.0);
         std::unique_ptr<juce::AudioProcessorEditor> ed (q.createEditor());
         int64_t t = 0;
@@ -534,14 +534,14 @@ int main (int argc, char** argv)
         run (drumMix (0.9f), 40);
         check (writePng (ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f), dir.getChildFile ("gui.png")), "main snapshot");
 
-        q.setCurrentProgram (prog (q, "Total Control"));
+        q.loadProgram (prog (q, "Total Control"));
         run (drumMix (0.9f), 30);
         check (writePng (ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f), dir.getChildFile ("gui_heavy.png")), "heavy snapshot");
 
-        q.setCurrentProgram (prog (q, "Wide Screen"));
+        q.loadProgram (prog (q, "Wide Screen"));
         run (drumMix (0.7f), 20);
         check (writePng (ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f), dir.getChildFile ("gui_wide.png")), "wide snapshot");
-        q.setCurrentProgram (prog (q, "Safe Word (Clipper Only)"));
+        q.loadProgram (prog (q, "Safe Word (Clipper Only)"));
         setP (q, "ceiling", 2); setP (q, "match", 1);
         run (drumMix (0.5f), 20);
         check (writePng (ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f), dir.getChildFile ("gui_off.png")), "clipper off / match snapshot");
