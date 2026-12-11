@@ -27,15 +27,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout DominatrixProcessor::createL
     auto pctAttr = AudioParameterFloatAttributes().withLabel ("%")
         .withStringFromValueFunction ([] (float v, int) { return String (roundToInt (v)) + "%"; });
 
-    p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "discipline", 1 }, "Discipline", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 30.0f, pctAttr));
-    p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "saturation", 1 }, "Saturation", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 20.0f, pctAttr));
+    p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "discipline", 1 }, "Discipline", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f, pctAttr));   // pass-through until set
+    p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "saturation", 1 }, "Saturation", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f, pctAttr));
     p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "satType", 1 }, "Saturation Type", StringArray { "Tape", "Tube", "Iron", "Console", "Whip" }, 0));
-    p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "analog", 1 }, "Analog", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 15.0f, pctAttr));
+    p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "analog", 1 }, "Analog", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f, pctAttr));
     p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "mix", 1 }, "Mix", NormalisableRange<float> (0.0f, 100.0f, 0.1f), 100.0f, pctAttr));
     p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "width", 1 }, "Width", NormalisableRange<float> (0.0f, 200.0f, 0.1f), 100.0f, pctAttr));
     p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "bassMono", 1 }, "Bass Mono", false));
     p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "outputDb", 1 }, "Output", NormalisableRange<float> (-12.0f, 12.0f, 0.1f), 0.0f, dbAttr));
-    p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "ceiling", 1 }, "Ceiling", StringArray { "-1 dB", "-6 dB", "Off" }, 0));
+    p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "ceiling", 1 }, "Ceiling", StringArray { "-1 dB", "-6 dB", "Off" }, 2));   // no clipper until set
     p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "quality", 1 }, "Quality", StringArray { "2x", "4x", "8x" }, 1));
     p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "match", 1 }, "Match (Level-Matched Listening)", false));
     p.push_back (cdrebel::makeParam());
@@ -132,6 +132,12 @@ void DominatrixProcessor::loadProgram (int index)
     currentProgram = index;
     currentPresetName = dom::factoryPresets()[(size_t) index].name;
     resetToDefaults();
+    // A fresh insert starts as pass-through (so The Master hears the mix as it is), but the factory
+    // presets were made for the working settings: they start from those.
+    static const std::vector<std::pair<juce::String, float>> presetBase { { "discipline", 30.0f }, { "saturation", 20.0f }, { "analog", 15.0f }, { "ceiling", 0.0f } };
+    for (auto& [id, v] : presetBase)
+        if (auto* rp = apvts.getParameter (id))
+            rp->setValueNotifyingHost (rp->convertTo0to1 (v));
     for (auto& [id, v] : dom::factoryPresets()[(size_t) index].values)
         if (auto* rp = apvts.getParameter (id))
             rp->setValueNotifyingHost (rp->convertTo0to1 (v));

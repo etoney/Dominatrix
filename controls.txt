@@ -14,6 +14,10 @@ doing in THE RULES panel.
 Tip: double-click a knob to reset it. Double-click the value under a knob to
 type an exact number.
 
+Starts as pass-through: a fresh Dominatrix changes nothing (DISCIPLINE, SATURATION and ANALOG at 0, CEILING off) until you
+turn it up or The Master sets it. That way The Master hears your mix as it
+really is when it listens.
+
 
 -------------------------------------------------------------------------------
 DISCIPLINE  (the big knob)
