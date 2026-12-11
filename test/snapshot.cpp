@@ -498,8 +498,8 @@ int main (int argc, char** argv)
         auto pump = [] (int ms) { juce::MessageManager::getInstance()->runDispatchLoopUntil (ms); };
         for (int i = 0; i < 30 && ! master.isOnline(); ++i) pump (50);
         pump (1600);
-        check (lastStatus.isObject() && (double) lastStatus.getProperty ("params", {}).getProperty ("discipline", -1.0) == 30.0,
-               "Dominatrix reports its controls over the link");
+        check (lastStatus.isObject() && (double) lastStatus.getProperty ("params", {}).getProperty ("discipline", -1.0) == 0.0,
+               "Dominatrix reports its controls over the link (a fresh one: DISCIPLINE 0, pass-through)");
         auto set = cdlink::Endpoint::makeMessage ("set");
         auto* prm = new juce::DynamicObject();
         prm->setProperty ("discipline", 45.0); prm->setProperty ("ceiling", 0.0); prm->setProperty ("outputDb", 3.5); prm->setProperty ("bassMono", 1.0);
